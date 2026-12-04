@@ -1,0 +1,32 @@
+sunxi: zero-pad the sdcard image to the end of the rootfs partition
+
+gen_sunxi_sdcard_img.sh writes the rootfs payload at the partition offset
+and the image file ends there. When such an image is written onto a card
+that previously held another image, the region between the rootfs payload
+and the end of the partition keeps stale data from the old image. fstools
+then identifies that stale data as an existing rootfs_data filesystem and
+tries to mount it; when the stale filesystem is unreadable (observed with
+factory f2fs data on the NanoPi K1 Plus) mount_overlay fails and the
+device boots without any overlay.
+
+Pad the image with zeros up to the end of the rootfs partition so fstools
+always sees an uninitialized volume and formats it cleanly on first boot.
+The ext4 variant already fills the partition, so the padding is a no-op
+there; the zeros compress away in the .img.gz artifact.
+
+--- a/target/linux/sunxi/image/gen_sunxi_sdcard_img.sh
++++ b/target/linux/sunxi/image/gen_sunxi_sdcard_img.sh
+@@ -28,4 +28,13 @@ ROOTFSSIZE="$(($4 / 512))"
+ 
+ dd bs=1024 if="$UBOOT" of="$OUTPUT" seek=8 conv=notrunc
+ dd bs=512 if="$BOOTFS" of="$OUTPUT" seek="$BOOTOFFSET" conv=notrunc
+ dd bs=512 if="$ROOTFS" of="$OUTPUT" seek="$ROOTFSOFFSET" conv=notrunc
++
++# Zero-pad the remainder of the rootfs partition so stale data left on the
++# target card beyond the end of the rootfs payload cannot be mistaken for
++# a rootfs_data volume by fstools.
++END=$((ROOTFSOFFSET + ROOTFSSIZE))
++CUR=$(( $(wc -c < "$OUTPUT") / 512 ))
++if [ "$CUR" -lt "$END" ]; then
++	dd if=/dev/zero of="$OUTPUT" bs=512 count=$((END - CUR)) conv=notrunc
++fi

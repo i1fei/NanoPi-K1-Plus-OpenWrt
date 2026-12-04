@@ -15,7 +15,8 @@ for patch in \
 	"$PATCH_DIR/002-add-k1-plus-device-profile.patch" \
 	"$PATCH_DIR/003-add-k1-plus-network.patch" \
 	"$PATCH_DIR/004-add-stage-a-console-support.patch" \
-	"$PATCH_DIR/006-restore-k1-plus-hardware-foundation.patch"; do
+	"$PATCH_DIR/006-restore-k1-plus-hardware-foundation.patch" \
+	"$PATCH_DIR/015-pad-k1-plus-sdcard-rootfs-tail.patch"; do
 	[ -f "$patch" ] || { echo "missing patch: $patch" >&2; exit 1; }
 	git -C "$SOURCE_DIR" apply --check "$patch"
 	git -C "$SOURCE_DIR" apply "$patch"
@@ -53,6 +54,11 @@ install -D -m 0644 \
 	"$PATCH_DIR/014-rtl8189es-runtime-trace.patch" \
 	"$SOURCE_DIR/package/kernel/rtl8189es/patches/014-rtl8189es-runtime-trace.patch"
 echo "STAGED 014-rtl8189es-runtime-trace.patch as rtl8189es package patch"
+
+install -D -m 0644 \
+	"$PATCH_DIR/016-fstools-ramoverlay-on-mount-failure.patch" \
+	"$SOURCE_DIR/package/system/fstools/patches/016-fstools-ramoverlay-on-mount-failure.patch"
+echo "STAGED 016-fstools-ramoverlay-on-mount-failure.patch as fstools package patch"
 
 if [ "$PATCH_MODE" = "rtl8189es_inert" ] || [ "$PATCH_MODE" = "rtl8189es_inert_v3" ]; then
 	install -D -m 0755 \

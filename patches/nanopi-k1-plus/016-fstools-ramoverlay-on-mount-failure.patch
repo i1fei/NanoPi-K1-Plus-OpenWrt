@@ -1,0 +1,27 @@
+fstools: fall back to ramoverlay when the overlay filesystem cannot be mounted
+
+When the rootfs_data volume holds a filesystem that fails to mount (for
+example stale f2fs data left on a card beyond the end of a previously
+written image), mount_overlay() returns the error and mount_root continues
+with no overlay at all: the system boots with a read-only root and no way
+to persist configuration.
+
+Fallback to ramoverlay() instead, matching the fallback already used when
+mount_move/fopivot fails, so the system is at least fully writable and the
+failure is logged.
+
+--- a/libfstools/overlay.c
++++ b/libfstools/overlay.c
+@@ -453,8 +453,10 @@ int mount_overlay(struct volume *v)
+ 	}
+ 
+ 	err = overlay_mount_fs(v, overlay_mp);
+-	if (err)
+-		return err;
++	if (err) {
++		ULOG_ERR("failed to mount overlay filesystem (err %d) - fallback to ramoverlay\n", err);
++		return ramoverlay();
++	}
+ 
+ 	/*
+ 	 * Check for extroot config in overlay (rootfs_data) and if present then
