@@ -20,3 +20,6 @@ logs/private/
 .work/
 .cache/
 
+
+# Local CI evidence ledgers and firmware artifacts (724M) — never in git
+artifacts/

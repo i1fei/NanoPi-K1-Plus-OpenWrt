@@ -74,6 +74,13 @@ if [ -d "$OVERLAY_DIR" ]; then
 	echo "COPIED overlay files for $PATCH_MODE"
 fi
 
+# Packages missing from the pinned source tree but required by feed packages
+# (feed glib2 2.88.1, pulled in by bluez, hard-depends on libffi).
+if [ -d "$ROOT_DIR/packages" ]; then
+	cp -R "$ROOT_DIR/packages/." "$SOURCE_DIR/package/"
+	echo "COPIED repo packages into source package tree"
+fi
+
 if [ "$PATCH_MODE" = "wifi_compat" ] || [ "$PATCH_MODE" = "wifi_compat_v2" ]; then
 	for patch in \
 		"$PATCH_DIR/007-stabilize-k1-plus-rtl8189es-radio.patch" \
