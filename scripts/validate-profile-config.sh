@@ -146,7 +146,12 @@ check_full() {
 		CONFIG_PACKAGE_samba4-server \
 		CONFIG_PACKAGE_luci-app-samba4 \
 		CONFIG_PACKAGE_kmod-bluetooth \
-		CONFIG_PACKAGE_kmod-btusb; do
+		CONFIG_PACKAGE_kmod-btusb \
+		CONFIG_PACKAGE_kmod-rtl8189es \
+		CONFIG_PACKAGE_wpad-openssl \
+		CONFIG_PACKAGE_wireless-regdb \
+		CONFIG_PACKAGE_iwinfo \
+		CONFIG_PACKAGE_rpcd-mod-iwinfo; do
 		require_enabled "$symbol"
 	done
 
@@ -154,7 +159,8 @@ check_full() {
 	echo "ONBOARD_BLUETOOTH_HARDWARE=UNKNOWN" >> "$resolution"
 	echo "ONBOARD_BLUETOOTH_DTS=NOT_IMPLEMENTED" >> "$resolution"
 	echo "BLUETOOTH_HARDWARE_TEST=UNTESTED" >> "$resolution"
-	echo "WIFI=INTENTIONALLY_EXCLUDED" >> "$resolution"
+	echo "RTL8189ES_DRIVER=SELECTED" >> "$resolution"
+	echo "WIFI_AP_STACK=SELECTED" >> "$resolution"
 }
 
 check_wifi_compat() {

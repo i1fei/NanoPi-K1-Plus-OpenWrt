@@ -83,7 +83,12 @@ jobs:
           case "$BUILD_PROFILE" in
             default)
               config_path="configs/NanoPi_K1_Plus.config"
-              patch_mode="recovery"
+              # Wi-Fi AP stack: reuse the wifi_compat_v2 patch + overlay wiring
+              patch_mode="wifi_compat_v2"
+              ;;
+            full)
+              config_path="configs/NanoPi_K1_Plus_full.config"
+              patch_mode="wifi_compat_v2"
               ;;
             *)
               config_path="configs/NanoPi_K1_Plus_${BUILD_PROFILE}.config"

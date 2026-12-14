@@ -297,10 +297,15 @@ verify_full_profile() {
 	done
 	record_full "WATCHCAT=PASS"
 
-	for pkg in kmod-rtl8189es wpad-openssl wireless-regdb; do
-		require_no_manifest_pkg "$pkg" "WIFI"
+	# Wi-Fi enabled for the final image: RTL8189ES AP stack seeded in the
+	# default/full configs (mirrors the wifi_compat_v2 seed set); the netifd
+	# radio patches + wireless overlay come via patch_mode=wifi_compat_v2.
+	# libiwinfo ships under a versioned name (libiwinfo<soname>) and rides in
+	# on the iwinfo dependency, so it is not asserted here.
+	for pkg in kmod-rtl8189es wpad-openssl wireless-regdb iwinfo rpcd-mod-iwinfo; do
+		require_manifest_pkg "$pkg" "WIFI"
 	done
-	record_full "WIFI=INTENTIONALLY_EXCLUDED"
+	record_full "WIFI=RTL8189ES_AP_ENABLED"
 	record_full "FULL_PROFILE_VERIFY=PASS"
 }
 
