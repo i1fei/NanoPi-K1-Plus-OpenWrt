@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+umask 077
+[ "$(uci -q get k1ap.ap.enabled || echo 1)" = 1 ] || exit 0
+D=/usr/lib/k1-ap
+i=0
+until [ -d /sys/class/net/br-lan/brif/eth0 ] || [ -e /sys/class/net/br-lan/brif/eth0 ]; do
+    i=$((i+1)); [ "$i" -lt 90 ] || { echo 'k1-ap: no wired bridge'; exit 1; }; sleep 1
+done
+for k in compat cfg80211 rtl8189es; do
+    [ -d "/sys/module/$k" ] || insmod "$D/$k.ko"
+done
+i=0
+until [ -e /sys/class/net/wlan0 ]; do i=$((i+1)); [ "$i" -lt 10 ] || exit 1; sleep 1; done
+if [ ! -s /etc/k1-ap.key ]; then
+    head -c 12 /dev/urandom | hexdump -v -e '1/1 "%02x"' > /etc/k1-ap.key.new
+    [ "$(wc -c < /etc/k1-ap.key.new)" -eq 24 ]; mv /etc/k1-ap.key.new /etc/k1-ap.key
+fi
+mkdir -p /tmp/k1-ap
+cat > /tmp/k1-ap/hostapd.conf <<'CONF'
+interface=wlan0
+driver=nl80211
+bridge=br-lan
+hw_mode=g
+country_code=CN
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+ctrl_interface=/tmp/k1-ap/ctrl
+CONF
+ssid=$(uci -q get k1ap.ap.ssid || echo NanoPi-K1-Plus)
+ch=$(uci -q get k1ap.ap.channel || echo 6)
+case "$ch" in [1-9]|1[0-3]) ;; *) exit 1;; esac
+key=$(uci -q get k1ap.ap.key || cat /etc/k1-ap.key)
+[ "${#ssid}" -ge 1 ] && [ "${#ssid}" -le 32 ] && [ "${#key}" -ge 8 ] && [ "${#key}" -le 63 ] || exit 1
+if printf '%s' "$ssid$key" | LC_ALL=C grep -q '[[:cntrl:]]'; then exit 1; fi
+case "$ssid$key" in *'
+'*) exit 1;; esac
+printf 'ssid=%s\nchannel=%s\nwpa_passphrase=%s\n' "$ssid" "$ch" "$key" >> /tmp/k1-ap/hostapd.conf
+exec "$D/hostapd" /tmp/k1-ap/hostapd.conf

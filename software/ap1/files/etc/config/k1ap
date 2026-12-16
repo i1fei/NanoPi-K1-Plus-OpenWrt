@@ -1,0 +1,4 @@
+config ap 'ap'
+	option enabled '1'
+	option ssid 'NanoPi-K1-Plus'
+	option channel '6'

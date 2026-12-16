@@ -1,0 +1,1 @@
+{"k1ap":{"description":"Onboard AP configuration","read":{"uci":["k1ap"]},"write":{"uci":["k1ap"]}}}

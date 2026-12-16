@@ -1,0 +1,6 @@
+#!/bin/sh
+for svc in passwall openclash mosdns adguardhome AdGuardHome pushbot unblockneteasemusic vlmcsd; do
+ [ ! -x "/etc/init.d/$svc" ] || "/etc/init.d/$svc" disable
+done
+chmod 600 /etc/config/k1ap
+exit 0

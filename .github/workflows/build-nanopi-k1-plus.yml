@@ -3,7 +3,7 @@ name: Build NanoPi K1 Plus
 on:
   push:
     branches:
-      - feat/nanopi-k1-plus
+      - build/ap1-apps-v1
   workflow_dispatch:
     inputs:
       profile:
@@ -92,9 +92,11 @@ jobs:
           esac
           [ -f "$config_path" ] || { echo "missing config: $config_path" >&2; exit 1; }
           ./scripts/apply-patches.sh .work/openwrt "$GITHUB_WORKSPACE" "$patch_mode" | tee .work/patch.log
-          cp "$config_path" .work/openwrt/.config
+          bash software/ap1/stage.sh "$GITHUB_WORKSPACE/.work/openwrt"
+          cat "$config_path" software/ap1/apps.config > .work/openwrt/.config
           cd .work/openwrt
           make defconfig
+          while read -r opt; do case "$opt" in CONFIG_PACKAGE_*=y) grep -Fxq "$opt" .config || { echo "missing after defconfig: $opt"; exit 1; };; esac; done < "$GITHUB_WORKSPACE/software/ap1/apps.config"
 
       - name: Download sources
         run: |
@@ -157,6 +159,7 @@ jobs:
           else
             cp .work/build-parallel.log .work/artifact/build.log
           fi
+          for p in luci-app-passwall adguardhome mosdns luci-app-mosdns luci-app-pushbot luci-app-openclash luci-app-unblockneteasemusic nlbwmon luci-app-wol vlmcsd ttyd uhttpd; do grep -q "^$p - " .work/artifact/*.manifest || exit 1; done
           cp .work/source.log .work/artifact/source.log
           cp .work/patch.log .work/artifact/patch.log
           [ -f .work/target-output-files.txt ] && cp .work/target-output-files.txt .work/artifact/target-output-files.txt
