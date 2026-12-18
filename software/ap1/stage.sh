@@ -6,8 +6,7 @@ work=$root/.work/app-inputs
 mkdir -p "$work" "$src/files" "$src/package/k1apps"
 fetch(){ git init -q "$work/$1"; git -C "$work/$1" fetch --depth=1 "https://github.com/$2.git" "$3"; git -C "$work/$1" checkout -q --detach FETCH_HEAD; test "$(git -C "$work/$1" rev-parse HEAD)" = "$3"; }
 fetch push gaoyaxuan/luci-app-pushbot 12354828b004ac5981298f1a827a4b4652308df9
-fetch mos sbwml/luci-app-mosdns a8a6caffe04167dbb17407a63463eb4ce7243873
-cp -a "$work/push/luci-app-pushbot" "$work/mos/luci-app-mosdns" "$work/mos/geo2txt" "$src/package/k1apps/"
+cp -a "$work/push/luci-app-pushbot" "$src/package/k1apps/"
 cp -a software/ap1/files/. "$src/files/"
 D=$src/files/usr/lib/k1-ap
 chmod 755 "$D/start" "$src/files/etc/init.d/k1-ap"

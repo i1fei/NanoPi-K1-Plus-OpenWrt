@@ -1,5 +1,5 @@
 #!/bin/sh
-for svc in passwall openclash mosdns adguardhome AdGuardHome pushbot vlmcsd; do
+for svc in passwall openclash adguardhome AdGuardHome pushbot vlmcsd; do
  [ ! -x "/etc/init.d/$svc" ] || "/etc/init.d/$svc" disable
 done
 chmod 600 /etc/config/k1ap
